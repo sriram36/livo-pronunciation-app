@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ClearSpeak — Pronunciation Feedback</title>
+<meta name="description" content="Upload a short English recording and get a pronunciation score with word-level feedback." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+<div class="page">
+
+  <header class="site-header">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="28" height="28"><path d="M4 18 L9 18 L12 8 L16 26 L19 14 L21 18 L28 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+      <span class="brand-name">ClearSpeak</span>
+    </div>
+    <p class="tagline">Upload 30–45 seconds of English speech. Get a pronunciation score and word-by-word feedback.</p>
+  </header>
+
+  <main class="stage">
+
+    <!-- ===== Upload panel ===== -->
+    <section id="uploadPanel" class="panel">
+      <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Choose an audio file">
+        <input id="fileInput" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.webm" hidden />
+        <svg class="dropzone-icon" viewBox="0 0 48 48" width="40" height="40" aria-hidden="true">
+          <path d="M24 6v24M24 6l-8 8M24 6l8 8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M8 32v6a2 2 0 0 0 2 2h28a2 2 0 0 0 2-2v-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <p class="dropzone-title">Drop an audio file here, or click to browse</p>
+        <p class="dropzone-sub">MP3, WAV, M4A, OGG or WEBM · 30–45 seconds · up to 20MB</p>
+      </div>
+
+      <div id="fileInfo" class="file-info" hidden>
+        <div class="file-info-row">
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="6" cy="18" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="18" cy="16" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+          <span id="fileName">—</span>
+          <span id="fileDuration" class="file-duration">—</span>
+          <button id="clearFile" class="link-btn" type="button">Remove</button>
+        </div>
+        <audio id="audioPreview" controls></audio>
+        <p id="durationWarning" class="warning" hidden></p>
+      </div>
+
+      <label class="consent-row">
+        <input type="checkbox" id="consentCheckbox" />
+        <span>I consent to this recording being sent to Azure AI Speech for one-time pronunciation analysis, and to a text-only summary of the results (never the audio itself) being sent to an AI model to write coaching notes. Everything is processed in memory/temp storage and deleted immediately after — nothing is stored in a database. <a href="#privacyDetails">Details</a></span>
+      </label>
+
+      <button id="analyzeBtn" class="primary-btn" type="button" disabled>Analyze pronunciation</button>
+      <p id="uploadError" class="error-msg" hidden></p>
+    </section>
+
+    <!-- ===== Loading panel ===== -->
+    <section id="loadingPanel" class="panel loading-panel" hidden>
+      <div class="spinner" aria-hidden="true"></div>
+      <p id="loadingText">Uploading recording…</p>
+    </section>
+
+    <!-- ===== Results panel ===== -->
+    <section id="resultsPanel" class="panel results-panel" hidden>
+
+      <div id="audioNotes" class="audio-notes" hidden>
+        <strong>Before you read your score:</strong>
+        <ul id="audioNotesList"></ul>
+      </div>
+
+      <div class="score-block">
+        <div class="score-ring" id="scoreRing">
+          <svg viewBox="0 0 120 120" width="140" height="140">
+            <circle cx="60" cy="60" r="52" fill="none" stroke="var(--ring-track)" stroke-width="10"/>
+            <circle id="scoreArc" cx="60" cy="60" r="52" fill="none" stroke="var(--ring-active)" stroke-width="10"
+              stroke-linecap="round" transform="rotate(-90 60 60)"/>
+          </svg>
+          <div class="score-number"><span id="scoreValue">0</span><span class="score-max">/100</span></div>
+        </div>
+        <div class="score-detail">
+          <p id="summaryText" class="summary-text">—</p>
+          <div class="subscores" id="subscores"></div>
+        </div>
+      </div>
+
+      <div class="transcript-block">
+        <div class="transcript-header">
+          <h2>Transcript</h2>
+          <div class="legend">
+            <span class="legend-item"><i class="dot dot-good"></i>Clear</span>
+            <span class="legend-item"><i class="dot dot-minor"></i>Minor issue</span>
+            <span class="legend-item"><i class="dot dot-issue"></i>Needs work</span>
+          </div>
+        </div>
+        <p id="transcriptText" class="transcript-text"></p>
+        <p class="transcript-hint">Tap a highlighted word for details.</p>
+      </div>
+
+      <div id="wordDetail" class="word-detail" hidden>
+        <strong id="wordDetailWord"></strong>
+        <span id="wordDetailScore"></span>
+        <p id="wordDetailNote"></p>
+      </div>
+
+      <div class="tips-block">
+        <h2>Tips for next time</h2>
+        <ul id="tipsList"></ul>
+      </div>
+
+      <div class="issues-block" id="issuesBlock" hidden>
+        <h2>Flagged words</h2>
+        <ul id="issuesList"></ul>
+      </div>
+
+      <button id="resetBtn" class="secondary-btn" type="button">Analyze another recording</button>
+    </section>
+
+    <!-- ===== Error panel ===== -->
+    <section id="errorPanel" class="panel error-panel" hidden>
+      <p id="errorText">Something went wrong.</p>
+      <button id="errorResetBtn" class="secondary-btn" type="button">Try again</button>
+    </section>
+
+  </main>
+
+  <footer id="privacyDetails" class="site-footer">
+    <p><strong>How your audio is handled:</strong> Your file is transcoded and analyzed in ephemeral temp storage on the server for the duration of this request only, sent to Azure AI Speech (Central India region) for pronunciation scoring, and then deleted immediately. A text-only summary of the results — never the audio itself — is sent to a GPT model deployed in Azure AI Foundry to write plain-language coaching notes. Nothing is written to a database, logged, or kept after your results are returned. See the architecture doc for the full DPDP-compliance write-up.</p>
+  </footer>
+
+</div>
+<script src="/app.js"></script>
+</body>
+</html>
