@@ -104,7 +104,8 @@
   consentCheckbox.addEventListener('change', updateAnalyzeEnabled);
 
   function updateAnalyzeEnabled() {
-    analyzeBtn.disabled = !(selectedFile && clientDurationOk && consentCheckbox.checked);
+    analyzeBtn.disabled = !(selectedFile && clientDurationOk);
+    if (consentCheckbox.checked) hideError();
   }
 
   function showError(message) {
@@ -120,6 +121,10 @@
 
   async function analyze() {
     if (!selectedFile) return;
+    if (!consentCheckbox.checked) {
+      showError('Please check the consent box to proceed.');
+      return;
+    }
     hideError();
     uploadPanel.hidden = true;
     resultsPanel.hidden = true;

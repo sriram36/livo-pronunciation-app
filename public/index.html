@@ -120,7 +120,15 @@
 
     <!-- ===== Error panel ===== -->
     <section id="errorPanel" class="panel error-panel" hidden>
-      <p id="errorText">Something went wrong.</p>
+      <div class="error-icon">
+        <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="8" x2="12" y2="12"></line>
+          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+      </div>
+      <h2>Oops! Something went wrong</h2>
+      <p id="errorText">We encountered an unexpected issue.</p>
       <button id="errorResetBtn" class="secondary-btn" type="button">Try again</button>
     </section>
 

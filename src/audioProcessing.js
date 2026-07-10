@@ -102,7 +102,7 @@ function detectVolume(filePath) {
     ffmpeg(filePath)
       .audioFilters('volumedetect')
       .format('null')
-      .output('/dev/null')
+      .output(require('os').devNull)
       .on('stderr', (line) => {
         log += line + '\n';
       })

@@ -26,6 +26,7 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 
 body {
   margin: 0;
@@ -228,7 +229,7 @@ audio#audioPreview { width: 100%; height: 36px; }
 #scoreArc { stroke-dasharray: 326.7; stroke-dashoffset: 326.7; transition: stroke-dashoffset 0.8s ease; }
 .score-number {
   position: absolute; inset: 0;
-  display: flex; align-items: baseline; justify-content: center;
+  display: flex; align-items: center; justify-content: center;
   font-family: var(--font-display);
 }
 #scoreValue { font-size: 34px; font-weight: 700; }
@@ -319,8 +320,10 @@ audio#audioPreview { width: 100%; height: 36px; }
 #resetBtn { width: 100%; margin-top: 8px; }
 
 /* ---------- Error panel ---------- */
-.error-panel { text-align: center; }
-#errorText { color: #9f1c22; margin-bottom: 4px; }
+.error-panel { text-align: center; padding: 48px 20px; }
+.error-icon { color: var(--coral); margin-bottom: 16px; }
+.error-panel h2 { font-family: var(--font-display); margin: 0 0 12px; font-size: 20px; }
+#errorText { color: var(--ink-soft); font-size: 15px; margin: 0 auto 24px; max-width: 400px; line-height: 1.5; }
 
 /* ---------- Footer ---------- */
 .site-footer {

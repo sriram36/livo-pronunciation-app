@@ -202,8 +202,12 @@ app.post('/api/analyze', analyzeLimiter, upload.single('audio'), async (req, res
     });
   } catch (err) {
     const status = err.status || 500;
-    if (status >= 500) console.error(err);
-    res.status(status).json({ error: err.message || 'Something went wrong while analyzing the recording.' });
+    if (status >= 500) {
+      console.error('Server Error:', err.message || err);
+      res.status(status).json({ error: 'The server encountered an issue while processing your audio. Please try again later.' });
+    } else {
+      res.status(status).json({ error: err.message || 'Something went wrong while analyzing the recording.' });
+    }
   } finally {
     cleanupFiles(tempFiles);
   }
